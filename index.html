@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Java Unit 4 - JSP Ultra Study Portal</title>
+<style>
+:root{
+  --bg:#eef5ff;--panel:#ffffffd9;--panel-solid:#fff;--text:#102033;--muted:#5b6b80;
+  --brand:#2563eb;--brand2:#0ea5e9;--accent:#f59e0b;--green:#10b981;--red:#ef4444;
+  --violet:#7c3aed;--border:#d9e5f5;--shadow:0 18px 55px rgba(33,74,132,.14);
+  --code:#0b1220;--codeText:#dbeafe;--sidebar:310px;--header:74px;
+}
+[data-theme="dark"]{
+  --bg:#08111f;--panel:#121c2edb;--panel-solid:#121c2e;--text:#eef6ff;--muted:#9fb2ca;
+  --brand:#60a5fa;--brand2:#22d3ee;--accent:#fbbf24;--green:#34d399;--red:#fb7185;
+  --violet:#a78bfa;--border:#26364d;--shadow:0 20px 60px rgba(0,0,0,.32);
+  --code:#020617;--codeText:#e0f2fe;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:
+  radial-gradient(circle at top left,rgba(14,165,233,.18),transparent 32rem),
+  linear-gradient(135deg,var(--bg),#f8fbff 55%,var(--bg));color:var(--text)}
+button,input,textarea{font:inherit}
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--header);z-index:50;display:flex;align-items:center;gap:14px;padding:12px 22px;background:linear-gradient(90deg,rgba(255,255,255,.72),rgba(240,248,255,.54));backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+[data-theme="dark"] .topbar{background:linear-gradient(90deg,rgba(8,17,31,.86),rgba(18,28,46,.7))}
+.brand{display:flex;align-items:center;gap:10px;min-width:250px;font-weight:900;color:var(--brand);letter-spacing:.2px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:white;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 10px 25px rgba(37,99,235,.28)}
+.brand small{display:block;color:var(--muted);font-weight:700;font-size:.72rem;margin-top:2px}
+.search{position:relative;flex:1;max-width:700px}
+.search input{width:100%;border:1px solid var(--border);border-radius:999px;background:var(--panel-solid);color:var(--text);padding:13px 48px;outline:none;box-shadow:0 8px 24px rgba(24,63,120,.08)}
+.search input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.search .icon{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.actions{display:flex;gap:9px;align-items:center}
+.icon-btn{border:1px solid var(--border);background:var(--panel-solid);color:var(--text);width:42px;height:42px;border-radius:14px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.icon-btn:hover{transform:translateY(-2px);border-color:var(--brand);color:var(--brand)}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);padding-top:var(--header)}
+.sidebar{position:fixed;top:var(--header);left:0;bottom:0;width:var(--sidebar);overflow:auto;padding:18px 14px 26px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);border-right:1px solid var(--border);z-index:30}
+[data-theme="dark"] .sidebar{background:rgba(8,17,31,.76)}
+.progress-card{padding:15px;border-radius:18px;background:linear-gradient(135deg,rgba(37,99,235,.13),rgba(14,165,233,.09));border:1px solid rgba(37,99,235,.18);margin-bottom:16px}
+.meter{height:10px;background:rgba(100,116,139,.18);border-radius:999px;overflow:hidden;margin-top:10px}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--green));transition:.35s}
+.toc-title{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:900;margin:12px 8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:12px;border-left:3px solid transparent;font-size:.9rem;line-height:1.25}
+.toc a:hover,.toc a.active{color:var(--brand);background:rgba(37,99,235,.09);border-left-color:var(--brand)}
+main{margin-left:var(--sidebar);padding:30px min(4vw,48px) 90px;max-width:calc(1260px + var(--sidebar))}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:36px;background:
+  linear-gradient(135deg,rgba(37,99,235,.95),rgba(14,165,233,.78)),
+  radial-gradient(circle at right,rgba(255,255,255,.32),transparent 24rem);color:white;box-shadow:var(--shadow);margin-bottom:24px}
+.hero h1{font-size:clamp(2rem,4.5vw,4.2rem);line-height:1;margin:0 0 16px;letter-spacing:0}
+.hero p{max-width:850px;font-size:1.08rem;line-height:1.75;margin:0 0 22px;color:#eff8ff}
+.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;margin-top:24px}
+.mini{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:15px;backdrop-filter:blur(10px)}
+.mini strong{display:block;font-size:1.45rem}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.tab-btn{border:1px solid var(--border);background:var(--panel-solid);color:var(--muted);border-radius:999px;padding:10px 15px;cursor:pointer;font-weight:800}
+.tab-btn.active{background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;border-color:transparent}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.chapter-section{scroll-margin-top:calc(var(--header) + 20px);margin:22px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+.section-head h2{font-size:clamp(1.55rem,3vw,2.2rem);margin:0;color:var(--text)}
+.difficulty{font-size:.74rem;font-weight:900;color:white;background:linear-gradient(135deg,var(--accent),#fb7185);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.card{background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+.card.important{outline:3px solid rgba(245,158,11,.28)}
+.card.done{outline:3px solid rgba(16,185,129,.22)}
+.card-header{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);cursor:pointer}
+.card-title{display:flex;align-items:center;gap:12px;min-width:0}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;font-weight:900}
+h3{margin:0;font-size:1.18rem;line-height:1.25}
+.card-tools{display:flex;gap:8px;flex:0 0 auto}
+.tool{border:1px solid var(--border);background:var(--panel-solid);color:var(--muted);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:800}
+.tool:hover,.tool.active{color:var(--brand);border-color:var(--brand);background:rgba(37,99,235,.08)}
+.tool.important-on{color:#a16207;border-color:var(--accent);background:rgba(245,158,11,.13)}
+.card-body{padding:20px}.card.collapsed .card-body{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.note-box,.exam-box,.example-box,.mistake-box{border-radius:18px;padding:16px 18px;margin:16px 0;border:1px solid}
+.note-box{background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.18)}
+.exam-box{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28)}
+.example-box{background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.22)}
+.mistake-box{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2)}
+.box-title{font-weight:900;margin-bottom:8px;color:var(--brand)}
+.exam-box .box-title{color:#b45309}.example-box .box-title{color:#047857}.mistake-box .box-title{color:#dc2626}
+p,li{line-height:1.75;color:var(--text)}ul{padding-left:22px}.muted{color:var(--muted)}
+.table-wrap{overflow:auto;border-radius:16px;border:1px solid var(--border);margin:16px 0}
+table{width:100%;border-collapse:collapse;background:var(--panel-solid)}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+th{background:linear-gradient(135deg,var(--brand),var(--brand2));color:white}
+tr:last-child td{border-bottom:0}
+code,kbd{background:rgba(37,99,235,.1);color:var(--brand);padding:2px 6px;border-radius:7px}
+pre{position:relative;background:var(--code);color:var(--codeText);border-radius:18px;padding:18px;overflow:auto;border:1px solid rgba(148,163,184,.22);line-height:1.55}
+pre code{background:transparent;color:inherit;padding:0;border-radius:0}
+.copy{position:absolute;right:10px;top:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:white;border-radius:9px;padding:7px 10px;cursor:pointer}
+.diagram{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(219,234,254,.48));border:1px solid var(--border);border-radius:20px;padding:18px;margin:18px 0;overflow:auto}
+[data-theme="dark"] .diagram{background:linear-gradient(135deg,rgba(15,23,42,.8),rgba(30,41,59,.62))}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.node{min-width:120px;text-align:center;border-radius:16px;padding:13px 15px;color:white;background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:900;box-shadow:0 10px 24px rgba(37,99,235,.22)}
+.node.green{background:linear-gradient(135deg,#059669,#34d399)}.node.orange{background:linear-gradient(135deg,#d97706,#fbbf24)}.node.violet{background:linear-gradient(135deg,#7c3aed,#c084fc)}.arrow{font-size:1.5rem;color:var(--muted);font-weight:900}
+.tree{display:flex;flex-direction:column;align-items:center;gap:12px}.tree-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.tree .node{min-width:145px}
+.quiz-card,.flash-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:16px 0}
+.quiz-options{display:grid;gap:10px;margin-top:12px}.quiz-options button{border:1px solid var(--border);border-radius:13px;background:var(--panel-solid);color:var(--text);padding:12px;text-align:left;cursor:pointer}
+.quiz-options button.correct{border-color:var(--green);background:rgba(16,185,129,.13)}.quiz-options button.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.flash-card{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:.25s;perspective:1000px}
+.flash-card:hover{transform:translateY(-4px)}.flash-card .back{display:none}.flash-card.flipped .front{display:none}.flash-card.flipped .back{display:block}
+.highlight{background:#fde68a;color:#111827;border-radius:4px;padding:0 2px}
+.hidden-by-search{display:none!important}
+.chat-fab{position:fixed;right:24px;bottom:24px;width:62px;height:62px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--brand),var(--violet));color:white;font-size:1.4rem;box-shadow:0 18px 38px rgba(37,99,235,.35);cursor:pointer;z-index:60}
+.chat{position:fixed;right:24px;bottom:96px;width:min(420px,calc(100vw - 32px));height:570px;max-height:calc(100vh - 125px);background:var(--panel-solid);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);display:none;overflow:hidden;z-index:60}
+.chat.open{display:flex;flex-direction:column}.chat-head{padding:15px 17px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;display:flex;justify-content:space-between;align-items:center}
+.chat-body{flex:1;overflow:auto;padding:16px;background:linear-gradient(180deg,rgba(37,99,235,.06),transparent)}
+.msg{max-width:82%;margin:9px 0;padding:11px 13px;border-radius:17px;line-height:1.55;font-size:.93rem}
+.msg.user{margin-left:auto;background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;border-bottom-right-radius:5px}
+.msg.bot{background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:5px}
+.typing{display:inline-flex;gap:4px}.typing span{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-5px)}}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}.chat-form input{flex:1;border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--bg);color:var(--text);outline:none}.chat-form button{border:0;border-radius:14px;background:var(--brand);color:white;padding:0 16px;font-weight:900;cursor:pointer}
+.mobile-menu{display:none}
+@media(max-width:980px){
+  :root{--sidebar:0px}.brand{min-width:auto}.brand span.text{display:none}.mobile-menu{display:grid}
+  .layout{display:block}.sidebar{transform:translateX(-105%);width:300px}.sidebar.open{transform:translateX(0)}
+  main{margin-left:0;padding:22px 16px 90px;max-width:none}.hero-grid,.grid2,.grid3{grid-template-columns:1fr}.topbar{padding:10px}.actions .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn mobile-menu" id="menuBtn" title="Open navigation">☰</button>
+  <div class="brand"><div class="brand-mark">JSP</div><span class="text">Advanced Java<br><small>Unit 4 Exam Study Portal</small></span></div>
+  <div class="search"><span class="icon">⌕</span><input id="searchInput" type="search" placeholder="Search JSP topics, tags, implicit objects, EL, JSTL, custom tags..."></div>
+  <div class="actions">
+    <button class="icon-btn hide-sm" id="expandAll" title="Expand all">⤢</button>
+    <button class="icon-btn hide-sm" id="collapseAll" title="Collapse all">⤡</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle dark mode">◐</button>
+  </div>
+</header>
+<aside class="sidebar" id="sidebar">
+  <div class="progress-card">
+    <strong>Study Progress</strong>
+    <div class="muted"><span id="doneCount">0</span>/<span id="totalCount">0</span> topics completed</div>
+    <div class="meter"><span id="progressBar"></span></div>
+  </div>
+  <div class="toc-title">Table of Contents</div>
+  <nav class="toc" id="toc"></nav>
+</aside>
+<main>
+  <section class="hero">
+    <h1>Java Server Pages</h1>
+    <p>A complete Unit 4 Advanced Java Programming study website based on the GTU material. It explains JSP fundamentals, lifecycle, processing, scripting elements, directives, implicit objects, actions, Expression Language, exception handling, JDBC, cookies, sessions, JSTL, XML tags, SQL tags, formatting tags, functions, and custom tag creation with exam-focused detail.</p>
+    <div class="hero-grid">
+      <div class="mini"><strong>101</strong>PDF pages analyzed</div>
+      <div class="mini"><strong>18</strong>deep study modules</div>
+      <div class="mini"><strong>45+</strong>exam points</div>
+      <div class="mini"><strong>Offline</strong>AI doubt assistant</div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="notes">Detailed Notes</button>
+    <button class="tab-btn" data-tab="revision">Last-Minute Revision</button>
+    <button class="tab-btn" data-tab="quiz">Quiz & Flashcards</button>
+    <button class="tab-btn" data-tab="questions">Exam Questions</button>
+  </div>
+
+  <section id="notes" class="tab-panel active"></section>
+
+  <section id="revision" class="tab-panel">
+    <div class="section-head"><h2>Last-Minute Revision Sheet</h2><span class="difficulty">High Exam Value</span></div>
+    <div class="card"><div class="card-body">
+      <div class="grid2">
+        <div class="note-box"><div class="box-title">Must Remember Definitions</div>
+          <ul>
+            <li><strong>JSP:</strong> A server-side technology that allows Java code and special tags inside HTML to generate dynamic web pages.</li>
+            <li><strong>Translation time:</strong> Time taken by the JSP engine to convert a <code>.jsp</code> file into a servlet source file.</li>
+            <li><strong>Request time:</strong> Time taken to execute the generated servlet for a particular HTTP request.</li>
+            <li><strong>JSTL:</strong> A standard tag library that reduces scriptlets and provides reusable tags for core logic, functions, formatting, SQL, and XML.</li>
+            <li><strong>Custom tag:</strong> A user-defined JSP tag whose behavior is implemented by a Java tag handler class and described in a TLD file.</li>
+          </ul>
+        </div>
+        <div class="exam-box"><div class="box-title">Frequently Repeated Answers</div>
+          <ul>
+            <li>JSP lifecycle: translation, compilation, class loading, instantiation, <code>jspInit()</code>, <code>_jspService()</code>, <code>jspDestroy()</code>.</li>
+            <li>JSP in MVC acts as View; Servlet usually acts as Controller.</li>
+            <li>Expression tag <code>&lt;%= ... %&gt;</code> directly writes to response and must not end with semicolon.</li>
+            <li>Declaration tag <code>&lt;%! ... %&gt;</code> places variables/methods outside <code>_jspService()</code>.</li>
+            <li>EL is null friendly, reads values easily, and supports scope maps like <code>param</code>, <code>sessionScope</code>, and <code>cookie</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Area</th><th>Memory Trick</th><th>Meaning</th></tr></thead><tbody>
+        <tr><td>JSP lifecycle</td><td>T C L I I S D</td><td>Translate, Compile, Load, Instantiate, Init, Service, Destroy.</td></tr>
+        <tr><td>Implicit objects</td><td>Out Request Response Config Session PageContext Page Application Exception</td><td>Nine objects automatically available inside JSP pages.</td></tr>
+        <tr><td>JSTL libraries</td><td>Core Function Format SQL XML</td><td>Most exam tables ask tag library, URI, prefix, and purpose.</td></tr>
+      </tbody></table></div>
+    </div></div>
+  </section>
+
+  <section id="quiz" class="tab-panel">
+    <div class="section-head"><h2>Interactive Quiz & Flashcards</h2><span class="difficulty">Self Test</span></div>
+    <div id="quizHost"></div>
+    <h2>Flashcards</h2>
+    <div class="flash-grid" id="flashHost"></div>
+  </section>
+
+  <section id="questions" class="tab-panel">
+    <div class="section-head"><h2>Semester Exam Question Bank</h2><span class="difficulty">2, 5, 10 Marks</span></div>
+    <div class="grid3">
+      <div class="card"><div class="card-body"><h3>2-Mark Questions</h3><ul>
+        <li>Define JSP. Give one JSP tag example.</li><li>What is translation time?</li><li>List any four JSP implicit objects.</li><li>What is the use of <code>c:out</code>?</li><li>What is a TLD file?</li><li>Write syntax of page directive.</li>
+      </ul></div></div>
+      <div class="card"><div class="card-body"><h3>5-Mark Questions</h3><ul>
+        <li>Compare JSP and Servlet.</li><li>Explain JSP scripting elements with syntax and example.</li><li>Explain JSP implicit objects <code>request</code>, <code>response</code>, and <code>session</code>.</li><li>Explain EL implicit objects and operators.</li><li>Explain JSTL core tags with examples.</li>
+      </ul></div></div>
+      <div class="card"><div class="card-body"><h3>10-Mark Questions</h3><ul>
+        <li>Explain JSP lifecycle and processing with diagram.</li><li>Explain JSP directives, actions, and implicit objects in detail.</li><li>Explain exception handling methods in JSP with code.</li><li>Explain JSTL libraries and important core/function/formatting/SQL/XML tags.</li><li>Explain custom tag creation using tag handler class, TLD, and JSP page.</li>
+      </ul></div></div>
+    </div>
+  </section>
+</main>
+
+<button class="chat-fab" id="chatFab" title="Ask JSP AI Assistant">AI</button>
+<section class="chat" id="chat">
+  <div class="chat-head"><strong>JSP AI Study Assistant</strong><button class="icon-btn" id="closeChat" style="background:rgba(255,255,255,.18);color:white;border-color:rgba(255,255,255,.25)">×</button></div>
+  <div class="chat-body" id="chatBody"></div>
+  <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask: Explain lifecycle, JSTL core tags, EL, custom tag..."><button>Send</button></form>
+</section>
+
+<script>
+const topics=[
+{id:"intro",title:"What is Java Server Pages (JSP)?",difficulty:"Easy",keywords:["jsp","java server pages","dynamic web pages","server side"],summary:"JSP is a server-side technology for creating dynamic web pages by combining HTML with special JSP tags and Java-based server logic.",content:`
+<p>Java Server Pages, commonly called JSP, is a server-side web technology used to create dynamic web content. A normal HTML file shows fixed content, but a JSP page can calculate values, read request data, access sessions, work with databases, and generate different output for different users. The PDF defines JSP as a technology for developing web pages that support dynamic content and allows Java code to be inserted into HTML pages by using special JSP tags such as <code>&lt;% ... %&gt;</code>.</p>
+<p>A JSP page is saved with the <code>.jsp</code> extension. It usually contains normal HTML tags for presentation and JSP tags for server-side behavior. When a browser requests a JSP page, the server does not send the JSP source directly. Instead, the JSP engine translates it into a servlet, compiles it, runs it on the server, and sends the generated HTML response back to the browser.</p>
+<div class="note-box"><div class="box-title">Key Points</div><ul><li>JSP is similar to Servlet in final execution because both run on the server.</li><li>JSP is more convenient when the page contains large HTML user interface code.</li><li>JSP separates presentation logic from business logic better than writing HTML inside servlet <code>out.println()</code> statements.</li></ul></div>
+<div class="example-box"><div class="box-title">Real-Life Example</div><p>A student result page may show the logged-in student's name, SPI, CPI, subject marks, and pass/fail status. The HTML layout may be fixed, but the values change for each student. JSP is suitable because it can embed or access server-side data and produce personalized HTML.</p></div>
+<div class="diagram"><div class="flow"><div class="node">Browser Request</div><div class="arrow">→</div><div class="node violet">JSP Page</div><div class="arrow">→</div><div class="node orange">Servlet Execution</div><div class="arrow">→</div><div class="node green">HTML Response</div></div></div>
+<div class="exam-box"><div class="box-title">Exam Tip</div><p>For a definition answer, write: JSP is a server-side technology used to create dynamic web pages by embedding Java code or JSP tags in HTML; JSP pages have <code>.jsp</code> extension and are internally converted into servlets.</p></div>`},
+
+{id:"jsp-vs-servlet",title:"Comparing JSP with Servlet",difficulty:"Easy",keywords:["servlet","compare","difference","mvc","view","controller"],summary:"JSP is mainly view-oriented and lets developers write Java in HTML, while Servlet is a Java class that writes HTML using Java output statements.",content:`
+<p>JSP and Servlet are closely related technologies. A servlet is a pure Java class that handles requests and produces responses. A JSP is written like an HTML page with JSP tags inserted into it. Technically, the web container converts a JSP into a servlet before execution. Therefore, both can generate dynamic web content, but their coding style and role in application design are different.</p>
+<p>In a servlet, HTML must usually be written inside <code>out.println()</code> statements. This becomes difficult for large user interfaces because every tag must be treated as a Java string. In JSP, HTML remains HTML, and Java/JSP tags are inserted only where dynamic behavior is needed. This makes JSP easier for presentation-heavy pages.</p>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>JSP</th><th>Servlet</th></tr></thead><tbody>
+<tr><td>Nature</td><td>Webpage scripting technology that generates dynamic content.</td><td>Java program/class that generates dynamic web content.</td></tr>
+<tr><td>Code style</td><td>Java code is embedded in HTML: <code>&lt;html&gt;&lt;% java code %&gt;&lt;/html&gt;</code>.</td><td>HTML is embedded in Java output statements: <code>out.println("&lt;html&gt;")</code>.</td></tr>
+<tr><td>MVC role</td><td>Usually acts as View.</td><td>Usually acts as Controller.</td></tr>
+<tr><td>Speed</td><td>First request can be slower due to translation and compilation.</td><td>Usually faster because it is already a compiled Java class.</td></tr>
+<tr><td>Custom tags</td><td>JSP API supports custom tags.</td><td>Servlets do not directly build custom JSP tags.</td></tr>
+</tbody></table></div>
+<div class="exam-box"><div class="box-title">Most Important</div><p>In MVC architecture, remember this simple mapping: JSP = View, Servlet = Controller, JavaBean/DAO = Model. This is a common viva and semester exam question.</p></div>`},
+
+{id:"advantages",title:"Advantages of JSP over Servlets",difficulty:"Easy",keywords:["advantages","recompilation","presentation logic","business logic"],summary:"JSP reduces UI coding effort, supports automatic recompilation, and keeps visual content more separate from server logic.",content:`
+<p>JSP is preferred for pages where presentation is dominant. A JSP page can be edited like HTML, and when changes are made, the web container can automatically retranslate and recompile the JSP. This improves development speed because the developer does not manually compile the page every time like a normal Java source file.</p>
+<p>Another important advantage is separation of concerns. In a servlet, the UI and server code often become mixed because HTML is printed through Java statements. JSP keeps HTML visible and readable, while the Java logic can be minimized or moved to JavaBeans, JSTL, EL, or backend classes. This makes maintenance easier.</p>
+<div class="note-box"><div class="box-title">Advantages</div><ul><li>No manual compilation is normally needed; deployment and recompilation are automatic.</li><li>Visual content and logic can be separated more cleanly.</li><li>JSP avoids tedious servlet <code>println()</code> statements for large HTML pages.</li><li>JSP supports custom tags, JSTL, and EL for cleaner scriptless pages.</li></ul></div>
+<div class="example-box"><div class="box-title">Example</div><p>A login form, dashboard, profile page, and result table are easier to design in JSP because the HTML structure remains readable. A servlet can process the login and forward to the JSP for display.</p></div>`},
+
+{id:"lifecycle",title:"Life Cycle of JSP",difficulty:"Medium",keywords:["life cycle","lifecycle","jspInit","_jspService","jspDestroy","translation","compilation"],summary:"JSP lifecycle begins with translation to servlet, compilation to bytecode, class loading, object creation, initialization, request servicing, and destruction.",content:`
+<p>The JSP lifecycle is the complete process from creation of a JSP page to its removal from service. It is similar to the servlet lifecycle, but it has an additional translation stage because a JSP must first be converted into servlet source code. The PDF emphasizes that a JSP page is converted into a servlet in order to service requests.</p>
+<p>The lifecycle methods are <code>jspInit()</code>, <code>_jspService()</code>, and <code>jspDestroy()</code>. The <code>jspInit()</code> method is called only once when the JSP servlet is initialized. The <code>_jspService()</code> method is called for every request and response. The <code>jspDestroy()</code> method is called only once when the container removes the generated servlet instance from service.</p>
+<div class="diagram"><div class="flow"><div class="node">JSP File</div><div class="arrow">→</div><div class="node">Translation</div><div class="arrow">→</div><div class="node">Compilation</div><div class="arrow">→</div><div class="node violet">Class Loading</div><div class="arrow">→</div><div class="node orange">Instance</div><div class="arrow">→</div><div class="node green">Service Requests</div><div class="arrow">→</div><div class="node">Destroy</div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Explanation</th></tr></thead><tbody>
+<tr><td>1. Translation</td><td>The web container converts <code>.jsp</code> into servlet source code, usually a <code>.java</code> file.</td></tr>
+<tr><td>2. Compilation</td><td>The generated servlet source file is compiled into bytecode, producing a class file.</td></tr>
+<tr><td>3. Loading</td><td>The servlet class bytecode is loaded by the classloader in the web container.</td></tr>
+<tr><td>4. Instantiation</td><td>The container creates an object of the generated servlet class.</td></tr>
+<tr><td>5. Initialization</td><td><code>jspInit()</code> is called once to perform initialization.</td></tr>
+<tr><td>6. Request processing</td><td><code>_jspService()</code> handles multiple request and response cycles.</td></tr>
+<tr><td>7. Destruction</td><td><code>jspDestroy()</code> is called once for cleanup before removal.</td></tr>
+</tbody></table></div>
+<div class="exam-box"><div class="box-title">Exam Tip</div><p>If asked for lifecycle, always draw a flow diagram and mention which methods are called once and which method handles multiple requests.</p></div>`},
+
+{id:"processing",title:"JSP Processing and Request Flow",difficulty:"Medium",keywords:["processing","request flow","web server","jsp engine","servlet engine","translation time","request time"],summary:"A browser request goes to the web server, JSP engine translates and compiles the page if needed, servlet engine executes it, and HTML is returned.",content:`
+<p>JSP processing explains how a dynamic page is created from a browser request. When a user enters a URL such as <code>http://localhost:8080/1.jsp</code>, the browser sends an HTTP request to the web server. The server checks the extension and recognizes that the requested file is a JSP page. It then forwards the request to the JSP engine.</p>
+<p>The JSP engine loads the JSP from disk and converts it into servlet content. The generated servlet is compiled into an executable class. The servlet engine loads and executes this class. The servlet produces HTML output, which is passed to the web server inside an HTTP response. Finally, the browser receives static HTML and displays it to the user.</p>
+<div class="diagram"><div class="flow"><div class="node">Browser</div><div class="arrow">→</div><div class="node">Web Server</div><div class="arrow">→</div><div class="node violet">JSP Engine</div><div class="arrow">→</div><div class="node orange">Servlet Engine</div><div class="arrow">→</div><div class="node green">HTML to Browser</div></div></div>
+<div class="grid2"><div class="note-box"><div class="box-title">Translation Time</div><p>Translation time is the time taken to generate the Java servlet source file from the JSP file. It normally happens on first request or after the JSP file changes.</p></div><div class="note-box"><div class="box-title">Request Time</div><p>Request time is the time taken to invoke the generated servlet to handle an HTTP request. This happens every time a client requests the page.</p></div></div>`},
+
+{id:"elements",title:"JSP Elements Overview",difficulty:"Medium",keywords:["jsp elements","directives","scripting elements","actions","el"],summary:"JSP elements are divided into directives, scripting elements, and actions; modern JSP also uses Expression Language for scriptless pages.",content:`
+<p>JSP elements are the building blocks used inside JSP pages. The PDF classifies JSP elements into JSP Directives, JSP Scripting Elements, and Actions. Scripting elements include traditional scriptlet, expression, declaration, and comments, while modern JSP encourages EL scripting to reduce Java code inside the page.</p>
+<div class="diagram"><div class="tree"><div class="node">JSP Elements</div><div class="tree-row"><div class="node green">Directives<br>page, include</div><div class="node orange">Scripting<br>scriptlet, expression, declaration, comments</div><div class="node violet">Actions<br>param, include, forward, plugin</div><div class="node">Modern EL<br>\${expr}</div></div></div></div>
+<div class="exam-box"><div class="box-title">Exam Tip</div><p>A common question asks you to classify JSP elements. Draw this hierarchy and give syntax examples for each category.</p></div>`},
+
+{id:"scripting",title:"JSP Scripting Elements",difficulty:"Medium",keywords:["scriptlet","expression","declaration","comments","scripting"],summary:"Scripting elements insert Java code into JSP: scriptlet executes statements, expression prints output, declaration declares members, and comments document or hide code.",content:`
+<p>Scripting elements provide the ability to insert Java code inside JSP. They are traditional JSP features and include scriptlet tags, expression tags, declaration tags, and comment tags. Modern applications reduce direct scripting by using JSTL and EL, but scripting elements remain important for exams and legacy projects.</p>
+<div class="table-wrap"><table><thead><tr><th>Element</th><th>Syntax</th><th>Purpose</th><th>Important Rule</th></tr></thead><tbody>
+<tr><td>Scriptlet</td><td><code>&lt;% java source code %&gt;</code></td><td>Executes Java statements inside <code>_jspService()</code>.</td><td>Can contain statements, variables, expressions, and local logic.</td></tr>
+<tr><td>Expression</td><td><code>&lt;%= statement %&gt;</code></td><td>Writes value directly to response output stream.</td><td>Do not end with semicolon.</td></tr>
+<tr><td>Declaration</td><td><code>&lt;%! variable or method %&gt;</code></td><td>Declares class-level variables or methods outside <code>_jspService()</code>.</td><td>Shared member state must be handled carefully.</td></tr>
+<tr><td>JSP Comment</td><td><code>&lt;%-- comment --%&gt;</code></td><td>Ignored by JSP container during translation/compilation.</td><td>Not visible in browser source.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;html&gt;
+&lt;body&gt;
+&lt;%-- JSP scripting elements example --%&gt;
+&lt;%! int i = 0; %&gt;        &lt;!-- declaration: class-level variable --&gt;
+&lt;% i++; %&gt;               &lt;!-- scriptlet: executes on each request --&gt;
+Welcome to world of JSP!
+&lt;%= "This page has been accessed " + i + " times" %&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="note-box"><div class="box-title">Line-by-Line Code Explanation</div><ul><li><code>&lt;%! int i = 0; %&gt;</code> declares a variable outside <code>_jspService()</code>, so it belongs to the generated servlet object.</li><li><code>&lt;% i++; %&gt;</code> is a scriptlet that increments the variable for each request.</li><li><code>&lt;%= ... %&gt;</code> prints the string result into the HTML response.</li></ul></div>
+<div class="mistake-box"><div class="box-title">Common Mistake</div><p>Students often write a semicolon inside an expression tag like <code>&lt;%= x; %&gt;</code>. This is wrong because the expression is internally placed inside <code>out.print(...)</code>.</p></div>`},
+
+{id:"directives",title:"JSP Directives and Page Directive Attributes",difficulty:"Medium",keywords:["directive","page directive","include directive","import","contentType","buffer","language","isELIgnored","autoFlush","isThreadSafe","session","pageEncoding","errorPage","isErrorPage"],summary:"Directives give global instructions to the JSP container; page directive controls page-wide settings and include directive includes static content at translation time.",content:`
+<p>JSP directives provide instructions to the JSP container during translation. They do not directly produce visible output but control how the generated servlet is created. The PDF covers the <code>page</code> directive and <code>include</code> directive in detail.</p>
+<pre><button class="copy">Copy</button><code>&lt;%@ page import="java.util.Date,java.util.List,java.io.*" %&gt;
+&lt;%@ page contentType="text/html; charset=US-ASCII" %&gt;
+&lt;%@ include file="header.jsp" %&gt;</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Page Attribute</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>import</td><td>Imports classes, interfaces, or packages for use in JSP.</td><td><code>&lt;%@ page import="java.util.Date" %&gt;</code></td></tr>
+<tr><td>contentType</td><td>Defines MIME type of HTTP response; default is text/html with ISO-8859-1.</td><td><code>&lt;%@ page contentType="application/msword" %&gt;</code></td></tr>
+<tr><td>extends</td><td>Defines parent class inherited by generated servlet.</td><td><code>&lt;%@ page extends="javax.servlet.HttpServlet" %&gt;</code></td></tr>
+<tr><td>info</td><td>Sets information retrievable with <code>getServletInfo()</code>.</td><td><code>&lt;%@ page info="Authored by AuthorName" %&gt;</code></td></tr>
+<tr><td>buffer</td><td>Sets output buffer size, default 8KB.</td><td><code>&lt;%@ page buffer="16kb" %&gt;</code></td></tr>
+<tr><td>language</td><td>Specifies scripting language; default is Java.</td><td><code>&lt;%@ page language="java" %&gt;</code></td></tr>
+<tr><td>isELIgnored</td><td>Controls whether EL expressions are ignored.</td><td><code>&lt;%@ page isELIgnored="true" %&gt;</code></td></tr>
+<tr><td>autoFlush</td><td>Specifies whether buffer flushes automatically when full.</td><td><code>&lt;%@ page autoFlush="true" %&gt;</code></td></tr>
+<tr><td>isThreadSafe</td><td>Controls whether multiple threads may execute page concurrently.</td><td><code>&lt;%@ page isThreadSafe="false" %&gt;</code></td></tr>
+<tr><td>session</td><td>Indicates whether the JSP uses HTTP session.</td><td><code>&lt;%@ page session="true" %&gt;</code></td></tr>
+<tr><td>pageEncoding</td><td>Sets JSP response encoding.</td><td><code>&lt;%@ page pageEncoding="US-ASCII" %&gt;</code></td></tr>
+<tr><td>errorPage</td><td>Redirects to error page if exception occurs.</td><td><code>&lt;%@ page errorPage="myerrorpage.jsp" %&gt;</code></td></tr>
+<tr><td>isErrorPage</td><td>Declares current page as an error page and enables <code>exception</code> object.</td><td><code>&lt;%@ page isErrorPage="true" %&gt;</code></td></tr>
+</tbody></table></div>
+<div class="note-box"><div class="box-title">Include Directive</div><p>The include directive includes another file during translation time. The included file can be HTML, JSP, or text. Its main advantage is code reusability, such as keeping common header, footer, or navigation content in separate files.</p></div>`},
+
+{id:"implicit",title:"Nine JSP Implicit Objects",difficulty:"High",keywords:["implicit objects","out","request","response","config","session","pageContext","page","application","exception"],summary:"JSP implicit objects are automatically created by the web container and available in all JSP pages without explicit declaration.",content:`
+<p>JSP implicit objects are pre-created objects provided by the web container. They allow JSP pages to write output, read request parameters, send responses, access configuration, handle sessions, share scoped data, get application context, and process exceptions. The PDF lists exactly nine implicit objects.</p>
+<div class="table-wrap"><table><thead><tr><th>Object</th><th>Type</th><th>Use</th></tr></thead><tbody>
+<tr><td>out</td><td>JspWriter</td><td>Writes data to response buffer.</td></tr>
+<tr><td>request</td><td>HttpServletRequest</td><td>Reads form data, cookies, headers, and HTTP method information.</td></tr>
+<tr><td>response</td><td>HttpServletResponse</td><td>Adds cookies, redirects, sends errors, status codes, and response headers.</td></tr>
+<tr><td>config</td><td>ServletConfig</td><td>Reads initialization parameters for a particular JSP/servlet.</td></tr>
+<tr><td>session</td><td>HttpSession</td><td>Stores user-specific data across multiple requests.</td></tr>
+<tr><td>pageContext</td><td>PageContext</td><td>Sets/gets/removes attributes in page, request, session, or application scopes.</td></tr>
+<tr><td>page</td><td>Object</td><td>Reference to current generated servlet instance; direct synonym for <code>this</code>.</td></tr>
+<tr><td>application</td><td>ServletContext</td><td>Application-wide context shared by all JSP pages.</td></tr>
+<tr><td>exception</td><td>Throwable</td><td>Available only in error pages for printing exception information.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;form action="Welcome.jsp"&gt;
+  Login:&lt;input type="text" name="login"&gt;
+  &lt;input type="submit" value="next"&gt;
+&lt;/form&gt;
+
+&lt;%-- Welcome.jsp --%&gt;
+hello,
+&lt;% out.println(request.getParameter("login")); %&gt;</code></pre>
+<div class="example-box"><div class="box-title">Session Example Flow</div><p>In <code>MySession1.jsp</code>, the username is read using <code>request.getParameter("uname")</code> and stored using <code>session.setAttribute("user", name)</code>. In <code>MySession2.jsp</code>, the same value is read using <code>session.getAttribute("user")</code>. This proves that session data survives across pages for the same user.</p></div>`},
+
+{id:"actions",title:"JSP Actions: param, include, forward, plugin",difficulty:"Medium",keywords:["actions","jsp:param","jsp:include","jsp:forward","jsp:plugin","applet","bean"],summary:"JSP action tags use XML syntax to control runtime behavior such as including resources, forwarding requests, passing parameters, or embedding plugins.",content:`
+<p>JSP actions are XML-style tags that control servlet engine behavior at request time. They can dynamically insert another resource, forward the user to another page, pass parameters to included or forwarded pages, reuse JavaBeans components, or generate plugin-related HTML.</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Purpose</th><th>Syntax / Example</th></tr></thead><tbody>
+<tr><td><code>&lt;jsp:param&gt;</code></td><td>Passes parameters to other action tags such as include and forward.</td><td><code>&lt;jsp:param name="date" value="12-02-2018" /&gt;</code></td></tr>
+<tr><td><code>&lt;jsp:include&gt;</code></td><td>Includes static or dynamic content of another JSP, HTML, or servlet at request time.</td><td><code>&lt;jsp:include page="Action1.jsp" flush="true" /&gt;</code></td></tr>
+<tr><td><code>&lt;jsp:forward&gt;</code></td><td>Forwards current request and response to another resource.</td><td><code>&lt;jsp:forward page="Action2.jsp" /&gt;</code></td></tr>
+<tr><td><code>&lt;jsp:plugin&gt;</code></td><td>Embeds applet or bean and downloads client-side plugin if needed.</td><td><code>&lt;jsp:plugin type="applet" code="MyApplet.class" /&gt;</code></td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;jsp:forward page="Action2.jsp"&gt;
+  &lt;jsp:param name="roll_no" value="301" /&gt;
+&lt;/jsp:forward&gt;</code></pre>
+<div class="exam-box"><div class="box-title">Include Directive vs Include Action</div><p><code>&lt;%@ include %&gt;</code> works at translation time and copies file content into the JSP before compilation. <code>&lt;jsp:include&gt;</code> works at request time and can include dynamic output.</p></div>`},
+
+{id:"el",title:"Expression Language (EL) Scripting",difficulty:"High",keywords:["el","expression language","pageScope","requestScope","sessionScope","applicationScope","param","cookie","operators"],summary:"EL was added in JSP 2.0 to create scriptless JSP pages using simple expressions like ${param.name} and ${sessionScope.user}.",content:`
+<p>Expression Language, or EL, is a JSP 2.0 feature designed to produce scriptless JSP pages. Instead of writing scriptlets to read values from request, session, or cookies, EL uses compact expressions inside <code>\${expr}</code>. It improves readability and reduces Java code inside JSP.</p>
+<div class="table-wrap"><table><thead><tr><th>EL Object</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>pageScope</td><td>Accesses variables stored in page scope.</td></tr>
+<tr><td>requestScope</td><td>Accesses variables stored in request scope.</td></tr>
+<tr><td>sessionScope</td><td>Accesses variables stored in session scope.</td></tr>
+<tr><td>applicationScope</td><td>Accesses variables stored in application scope.</td></tr>
+<tr><td>pageContext</td><td>Represents PageContext object.</td></tr>
+<tr><td>param</td><td>Maps request parameter name to a single value.</td></tr>
+<tr><td>paramValues</td><td>Maps request parameter name to an array of string values.</td></tr>
+<tr><td>header/headerValues</td><td>Accesses HTTP header values.</td></tr>
+<tr><td>cookie</td><td>Maps cookie names to cookie objects.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;form action="EL1.jsp"&gt;
+  Enter Name:&lt;input type="text" name="name"&gt;
+  &lt;input type="submit" value="go"&gt;
+&lt;/form&gt;
+
+&lt;%-- EL1.jsp --%&gt;
+Welcome, \${param.name}</code></pre>
+<div class="note-box"><div class="box-title">Operators</div><p>EL supports arithmetic operators <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> or <code>div</code>, and <code>%</code> or <code>mod</code>; logical operators <code>&&</code>, <code>||</code>, <code>!</code>; and relational operators <code>==/eq</code>, <code>!=/ne</code>, <code>&lt;/lt</code>, <code>&gt;/gt</code>, <code>&lt;=/le</code>, and <code>&gt;=/ge</code>.</p></div>
+<div class="exam-box"><div class="box-title">Important Points</div><ul><li>EL expressions always use <code>\${...}</code>.</li><li>EL can be disabled with <code>&lt;%@ page isELIgnored="true" %&gt;</code>.</li><li>EL can get values from attributes, headers, cookies, init parameters, and request parameters, but it cannot set values.</li><li>EL is null friendly; missing values do not throw an exception.</li></ul></div>`},
+
+{id:"exception",title:"Exception Handling in JSP",difficulty:"High",keywords:["exception handling","try catch","errorPage","isErrorPage","web.xml","deployment descriptor","404","500"],summary:"JSP exception handling can be done with try-catch, page directive error pages, or web.xml deployment descriptor mappings.",content:`
+<p>JSP supports three main approaches for exception handling. The simplest approach is a normal Java <code>try...catch</code> block inside a scriptlet. The second approach uses the <code>errorPage</code> and <code>isErrorPage</code> attributes of the page directive. The third and cleaner application-wide approach uses the <code>&lt;error-page&gt;</code> tag inside the deployment descriptor <code>web.xml</code>.</p>
+<pre><button class="copy">Copy</button><code>&lt;% try {
+     int i = 100;
+     i = i / 0;
+     out.println("The answer is " + i);
+   } catch (Exception e) {
+     out.println("An exception occurred: " + e.getMessage());
+   }
+%&gt;</code></pre>
+<pre><button class="copy">Copy</button><code>&lt;%-- 1.jsp --%&gt;
+&lt;%@ page errorPage="2.jsp" %&gt;
+&lt;% int i = 10; i = i / 0; %&gt;
+
+&lt;%-- 2.jsp --%&gt;
+&lt;%@ page isErrorPage="true" %&gt;
+An Exception had occurred:
+&lt;%= exception.toString() %&gt;</code></pre>
+<pre><button class="copy">Copy</button><code>&lt;error-page&gt;
+  &lt;exception-type&gt;java.lang.Throwable&lt;/exception-type&gt;
+  &lt;location&gt;/error.jsp&lt;/location&gt;
+&lt;/error-page&gt;
+
+&lt;error-page&gt;
+  &lt;error-code&gt;404&lt;/error-code&gt;
+  &lt;location&gt;/error.jsp&lt;/location&gt;
+&lt;/error-page&gt;</code></pre>
+<div class="exam-box"><div class="box-title">Best Answer</div><p>For a full exam answer, explain all three methods and write why <code>web.xml</code> is better for whole-application exception handling: the developer does not need to specify <code>errorPage</code> in every JSP.</p></div>`},
+
+{id:"jdbc",title:"JSP with JDBC",difficulty:"High",keywords:["jdbc","mysql","connection","statement","resultset","database"],summary:"JSP can use JDBC classes to connect to a database, execute queries, iterate ResultSet, and print database records as HTML.",content:`
+<p>JSP with JDBC means writing database access code inside a JSP page. The PDF shows an example that imports <code>java.sql.*</code>, loads the MySQL driver, creates a connection, executes a query, reads the <code>ResultSet</code>, prints records, and closes the connection. In real production design, database code should usually be placed in DAO or service classes, but for learning, the JSP example clearly shows the JDBC flow.</p>
+<div class="diagram"><div class="flow"><div class="node">JSP</div><div class="arrow">→</div><div class="node">DriverManager</div><div class="arrow">→</div><div class="node orange">Connection</div><div class="arrow">→</div><div class="node violet">Statement</div><div class="arrow">→</div><div class="node green">ResultSet</div></div></div>
+<pre><button class="copy">Copy</button><code>&lt;%@ page import="java.sql.*" %&gt;
+&lt;%
+Class.forName("com.mysql.jdbc.Driver");
+Connection con = DriverManager.getConnection(
+  "jdbc:mysql://localhost:3306/GTU", "root", "root");
+Statement stmt = con.createStatement();
+ResultSet rs = stmt.executeQuery("select * from diet");
+while(rs.next()) {
+  out.println("&lt;p&gt;" + rs.getString(1));
+  out.println(rs.getString(2));
+  out.println(rs.getString(3) + "&lt;/p&gt;");
+}
+con.close();
+%&gt;</code></pre>
+<div class="note-box"><div class="box-title">Line-by-Line Explanation</div><ul><li><code>import="java.sql.*"</code> makes JDBC classes available.</li><li><code>Class.forName()</code> loads the database driver.</li><li><code>DriverManager.getConnection()</code> opens a connection using URL, username, and password.</li><li><code>createStatement()</code> prepares a statement for SQL execution.</li><li><code>executeQuery()</code> runs SELECT query and returns records in <code>ResultSet</code>.</li><li><code>rs.next()</code> moves row by row.</li><li><code>con.close()</code> releases database resource.</li></ul></div>
+<div class="mistake-box"><div class="box-title">Common Mistake</div><p>Students forget to close the connection or directly write database code in every JSP. For exam examples it is acceptable, but in real MVC applications database logic should be placed in DAO classes.</p></div>`},
+
+{id:"cookies-session",title:"JSP Session and Cookie Handling",difficulty:"Medium",keywords:["cookies","cookie handling","session handling","setMaxAge","getCookies","HttpSession"],summary:"Cookies store text data on the client, while sessions store user-specific data on the server across multiple requests.",content:`
+<p>Cookies are text files stored on the client computer and are used for tracking information. JSP supports cookies through underlying servlet technology. A cookie is created using <code>new Cookie(name,value)</code>, configured using methods like <code>setMaxAge()</code>, and sent to the browser using <code>response.addCookie()</code>. Later, cookies can be read from <code>request.getCookies()</code>.</p>
+<p>Sessions store data on the server for a particular user. JSP provides the implicit <code>session</code> object of type <code>HttpSession</code>. Developers can use <code>setAttribute()</code>, <code>getAttribute()</code>, and <code>removeAttribute()</code> to manage session data. The page directive <code>session</code> attribute controls whether the JSP participates in HTTP sessions.</p>
+<div class="grid2"><pre><button class="copy">Copy</button><code>&lt;% Cookie cookie = new Cookie("c1","MyCookie1");
+cookie.setMaxAge(60 * 60);
+response.addCookie(cookie);
+%&gt;</code></pre><pre><button class="copy">Copy</button><code>&lt;% Cookie[] c2 = request.getCookies();
+for(int i = 0; i &lt; c2.length; i++) {
+  out.print(c2[i].getName() + " " + c2[i].getValue());
+}
+%&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Cookie</th><th>Session</th></tr></thead><tbody><tr><td>Storage</td><td>Client browser</td><td>Server</td></tr><tr><td>Security</td><td>Less secure for sensitive data</td><td>More suitable for sensitive login data</td></tr><tr><td>Example use</td><td>Remember theme/language</td><td>Logged-in username or cart</td></tr></tbody></table></div>`},
+
+{id:"jstl",title:"JSP Standard Tag Library (JSTL)",difficulty:"High",keywords:["jstl","standard tag library","core","functions","formatting","sql","xml","taglib"],summary:"JSTL is a set of standard JSP tags that simplify JSP development, improve reusability, and reduce scriptlet usage.",content:`
+<p>The JSP Standard Tag Library, or JSTL, represents a set of tags that simplify JSP development. Instead of writing Java scriptlets for output, conditions, loops, formatting, SQL, or XML operations, a developer can use standard tags. The PDF lists three major advantages: fast development, code reusability, and no need to use scriptlet tags for many common tasks.</p>
+<div class="table-wrap"><table><thead><tr><th>Tag Library</th><th>Function</th><th>URI</th><th>Prefix</th></tr></thead><tbody>
+<tr><td>Core</td><td>Variable support, flow control, iterator, URL management, miscellaneous</td><td><code>http://java.sun.com/jsp/jstl/core</code></td><td><code>c</code></td></tr>
+<tr><td>Functions</td><td>Collection length and string manipulation</td><td><code>http://java.sun.com/jsp/jstl/functions</code></td><td><code>fn</code></td></tr>
+<tr><td>Formatting</td><td>Message formatting, number and date formatting</td><td><code>http://java.sun.com/jsp/jstl/fmt</code></td><td><code>fmt</code></td></tr>
+<tr><td>SQL</td><td>Database manipulation</td><td><code>http://java.sun.com/jsp/jstl/sql</code></td><td><code>sql</code></td></tr>
+<tr><td>XML</td><td>Flow control and transformation</td><td><code>http://java.sun.com/jsp/jstl/xml</code></td><td><code>x</code></td></tr>
+</tbody></table></div>
+<div class="exam-box"><div class="box-title">Exam Tip</div><p>The library table is very important. Learn prefix + URI + purpose. Many exams ask this as a direct table question.</p></div>`},
+
+{id:"core-tags",title:"JSTL Core Tag Library",difficulty:"High",keywords:["c:out","c:import","c:set","c:remove","c:catch","c:if","c:choose","c:when","c:otherwise","c:forEach","c:forTokens","c:param","c:redirect","c:url"],summary:"Core tags are the most frequently used JSTL tags for output, variables, conditionals, loops, URL management, redirects, and exception catching.",content:`
+<p>The JSTL core tag library is the most frequently used group of JSTL tags. It provides support for output, variable management, conditional logic, iteration, URL creation, redirects, and exception catching. It is declared using <code>&lt;%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %&gt;</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Core Tag</th><th>Use</th></tr></thead><tbody>
+<tr><td>c:out</td><td>Displays result of an expression, similar to expression tag.</td></tr>
+<tr><td>c:import</td><td>Retrieves relative or absolute URL content.</td></tr>
+<tr><td>c:set</td><td>Sets result of expression in a scoped variable.</td></tr>
+<tr><td>c:remove</td><td>Removes a scoped variable.</td></tr>
+<tr><td>c:catch</td><td>Catches Throwable exceptions occurring in the body.</td></tr>
+<tr><td>c:if</td><td>Tests condition and displays body only if true.</td></tr>
+<tr><td>c:choose / c:when / c:otherwise</td><td>Works like switch or if-else ladder.</td></tr>
+<tr><td>c:forEach</td><td>Repeats body for fixed count or over collection.</td></tr>
+<tr><td>c:forTokens</td><td>Iterates over tokens separated by delimiters.</td></tr>
+<tr><td>c:param</td><td>Adds parameter to URL/import/redirect operations.</td></tr>
+<tr><td>c:redirect</td><td>Redirects browser to a new URL.</td></tr>
+<tr><td>c:url</td><td>Creates URL with optional query parameters and URL rewriting.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %&gt;
+&lt;c:set var="marks" scope="session" value="\${80}"/&gt;
+&lt;p&gt;Your marks are: &lt;c:out value="\${marks}"/&gt;&lt;/p&gt;
+&lt;c:choose&gt;
+  &lt;c:when test="\${marks &lt;= 35}"&gt;Sorry! you are fail.&lt;/c:when&gt;
+  &lt;c:when test="\${marks &gt; 75}"&gt;Congratulations! you hold Distinction&lt;/c:when&gt;
+  &lt;c:otherwise&gt;Result is unavailable.&lt;/c:otherwise&gt;
+&lt;/c:choose&gt;</code></pre>`},
+
+{id:"function-tags",title:"JSTL Function Tags",difficulty:"Medium",keywords:["function tags","fn:contains","fn:length","fn:indexOf","fn:substring","fn:replace","fn:trim","toUpperCase","toLowerCase"],summary:"JSTL function tags provide reusable string and collection functions such as contains, length, substring, replace, trim, and case conversion.",content:`
+<p>JSTL function tags provide standard functions, mostly for string manipulation. They are declared using <code>&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %&gt;</code>. These functions are used inside EL expressions, for example <code>\${fn:length(name)}</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody>
+<tr><td>fn:contains</td><td>Tests whether input string contains a specified substring.</td></tr>
+<tr><td>fn:containsIgnoreCase</td><td>Same as contains, but case insensitive.</td></tr>
+<tr><td>fn:endsWith / fn:startsWith</td><td>Checks suffix or prefix of a string.</td></tr>
+<tr><td>fn:toLowerCase / fn:toUpperCase</td><td>Converts string case.</td></tr>
+<tr><td>fn:length</td><td>Returns number of characters or number of collection items.</td></tr>
+<tr><td>fn:indexOf</td><td>Returns first occurrence index of substring.</td></tr>
+<tr><td>fn:substring</td><td>Returns part of a string based on start and end position.</td></tr>
+<tr><td>fn:replace</td><td>Replaces occurrences of one string with another.</td></tr>
+<tr><td>fn:trim</td><td>Removes spaces from both ends.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;c:set var="String1" value=" Welcome to diet CE Department "/&gt;
+&lt;c:if test="\${fn:contains(String1, 'diet')}"&gt;
+  &lt;p&gt;Found diet string&lt;/p&gt;
+  &lt;p&gt;Index: \${fn:indexOf(String1, "diet")}&lt;/p&gt;
+  &lt;p&gt;Upper: \${fn:toUpperCase(String1)}&lt;/p&gt;
+&lt;/c:if&gt;</code></pre>`},
+
+{id:"format-tags",title:"JSTL Formatting Tags",difficulty:"Medium",keywords:["formatting tags","fmt:parseNumber","fmt:formatNumber","fmt:formatDate","fmt:parseDate","fmt:setTimeZone","fmt:message"],summary:"Formatting tags support number parsing, currency/number formatting, date parsing, date formatting, time zones, and internationalized messages.",content:`
+<p>JSTL formatting tags support message formatting, number formatting, date formatting, parsing, and time zone handling. They are declared using <code>&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %&gt;</code>. They are useful when displaying data in a user-friendly way.</p>
+<div class="table-wrap"><table><thead><tr><th>Formatting Tag</th><th>Description</th></tr></thead><tbody>
+<tr><td>fmt:parseNumber</td><td>Parses string representation of currency, percentage, or number.</td></tr>
+<tr><td>fmt:formatNumber</td><td>Formats numerical value with precision or pattern.</td></tr>
+<tr><td>fmt:formatDate</td><td>Formats time and/or date using supplied pattern and styles.</td></tr>
+<tr><td>fmt:parseDate</td><td>Parses string representation of time/date.</td></tr>
+<tr><td>fmt:setTimeZone</td><td>Stores a time zone in a configuration variable.</td></tr>
+<tr><td>fmt:timeZone</td><td>Specifies time zone for nested formatting body.</td></tr>
+<tr><td>fmt:message</td><td>Displays an internationalized message.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;c:set var="Amount" value="123123.456789" /&gt;
+&lt;fmt:parseNumber var="j" type="number" value="\${Amount}" /&gt;
+&lt;p&gt;Currency: &lt;fmt:formatNumber value="\${Amount}" type="currency" /&gt;&lt;/p&gt;
+
+&lt;c:set var="date" value="01-01-2019" /&gt;
+&lt;fmt:parseDate value="\${date}" var="parsedDate" pattern="dd-MM-yyyy" /&gt;</code></pre>`},
+
+{id:"sql-tags",title:"JSTL SQL Tags",difficulty:"Medium",keywords:["sql tags","sql:query","sql:setDataSource","sql:update","sql:param","sql:dateParam","sql:transaction"],summary:"JSTL SQL tags provide basic database operations such as creating a data source, querying, updating, setting parameters, and transactions.",content:`
+<p>JSTL SQL tags provide database support. The PDF states that <code>sql:setDataSource</code> creates a simple data source suitable only for prototyping, <code>sql:query</code> executes SELECT queries, <code>sql:update</code> executes update statements, and <code>sql:transaction</code> groups nested database actions using a common connection.</p>
+<div class="table-wrap"><table><thead><tr><th>SQL Tag</th><th>Description</th></tr></thead><tbody>
+<tr><td>sql:query</td><td>Executes SQL query defined in attribute or body.</td></tr>
+<tr><td>sql:setDataSource</td><td>Creates simple data source for prototyping.</td></tr>
+<tr><td>sql:update</td><td>Executes SQL update statement.</td></tr>
+<tr><td>sql:param</td><td>Sets parameter in SQL statement.</td></tr>
+<tr><td>sql:dateParam</td><td>Sets parameter to a <code>java.util.Date</code> value.</td></tr>
+<tr><td>sql:transaction</td><td>Provides nested database actions with common connection.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;sql:setDataSource var="db" driver="com.mysql.jdbc.Driver"
+  url="jdbc:mysql://localhost:3306/gtu" user="root" password="root"/&gt;
+&lt;sql:query dataSource="\${db}" var="rs"&gt;
+  SELECT * from diet;
+&lt;/sql:query&gt;
+&lt;c:forEach var="table" items="\${rs.rows}"&gt;
+  &lt;c:out value="\${table.Name}"/&gt;
+&lt;/c:forEach&gt;</code></pre>
+<div class="mistake-box"><div class="box-title">Real-World Warning</div><p>JSTL SQL tags are useful for learning and prototypes, but production web applications normally use DAO/service layers, connection pools, and prepared statements.</p></div>`},
+
+{id:"xml-tags",title:"JSTL XML Tag Library",difficulty:"Medium",keywords:["xml tags","x:out","x:parse","x:set","x:choose","x:when","x:otherwise","x:if","x:transform","x:param","xpath"],summary:"JSTL XML tags provide a JSP-centric way to parse XML, select XPath values, set variables, test conditions, and perform XSL transformations.",content:`
+<p>JSTL XML tags are used for manipulating and creating XML documents in JSP. They provide flow control, XPath-based output, parsing, variable setting, and XSL transformation. The XML tag library is declared using <code>&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/xml" prefix="x" %&gt;</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>XML Tag</th><th>Description</th></tr></thead><tbody>
+<tr><td>x:out</td><td>Outputs result of XPath expression.</td></tr>
+<tr><td>x:parse</td><td>Parses XML data from body or attribute.</td></tr>
+<tr><td>x:set</td><td>Sets variable to XPath expression value.</td></tr>
+<tr><td>x:choose / x:when / x:otherwise</td><td>XML-aware conditional logic.</td></tr>
+<tr><td>x:if</td><td>Evaluates XPath test and processes body if true.</td></tr>
+<tr><td>x:transform</td><td>Applies XSL transformation to XML document.</td></tr>
+<tr><td>x:param</td><td>Sets parameter for XSLT stylesheet.</td></tr>
+</tbody></table></div>
+<pre><button class="copy">Copy</button><code>&lt;c:set var="myBook"&gt;
+&lt;books&gt;
+  &lt;myBook&gt;&lt;title&gt;TheSecret&lt;/title&gt;&lt;author&gt;RhondaByrne&lt;/author&gt;&lt;/myBook&gt;
+  &lt;myBook&gt;&lt;title&gt;Meluha&lt;/title&gt;&lt;author&gt;Amish&lt;/author&gt;&lt;/myBook&gt;
+&lt;/books&gt;
+&lt;/c:set&gt;
+&lt;x:parse xml="\${myBook}" var="output"/&gt;
+&lt;x:out select="$output/books/myBook[1]/title" /&gt;</code></pre>`},
+
+{id:"custom-tags",title:"JSP Custom Tags",difficulty:"High",keywords:["custom tag","tag handler","tld","simpletagsupport","doTag","taglib","HelloTag"],summary:"A custom tag is a user-defined JSP language element implemented by a Java tag handler class, described in a TLD file, and used in a JSP page.",content:`
+<p>A JSP custom tag is a user-defined JSP language element. When a JSP page containing a custom tag is translated into a servlet, the tag is converted into operations on a tag handler object. The web container invokes those operations when the JSP page servlet is executed. Custom tags allow developers to create reusable page-level components that look like normal JSP tags.</p>
+<p>To create a custom tag, the PDF lists three required parts: a tag handler class, a TLD file, and a JSP page. The tag handler class defines what the custom tag will do. The TLD, or Tag Library Descriptor, defines the tag name, tag handler class, and attributes. The JSP page imports the tag library and uses the custom tag.</p>
+<div class="diagram"><div class="flow"><div class="node">JSP Page</div><div class="arrow">uses</div><div class="node orange">TLD File</div><div class="arrow">maps to</div><div class="node green">Tag Handler Class</div></div></div>
+<pre><button class="copy">Copy</button><code>// HelloTag.java
+import javax.servlet.jsp.tagext.*;
+import javax.servlet.jsp.*;
+import java.io.*;
+
+public class HelloTag extends SimpleTagSupport {
+  public void doTag() throws JspException, IOException {
+    JspWriter out = getJspContext().getOut();
+    out.println("Hello Custom Tag!");
+  }
+}</code></pre>
+<pre><button class="copy">Copy</button><code>&lt;taglib&gt;
+  &lt;tlib-version&gt;1.0&lt;/tlib-version&gt;
+  &lt;jsp-version&gt;2.0&lt;/jsp-version&gt;
+  &lt;uri&gt;WEB-INF/tlds/mytags.tld&lt;/uri&gt;
+  &lt;tag&gt;
+    &lt;name&gt;Hello&lt;/name&gt;
+    &lt;tag-class&gt;MyPackage.HelloTag&lt;/tag-class&gt;
+    &lt;body-content&gt;empty&lt;/body-content&gt;
+  &lt;/tag&gt;
+&lt;/taglib&gt;</code></pre>
+<pre><button class="copy">Copy</button><code>&lt;%@ taglib prefix="ex" uri="WEB-INF/tlds/mytags.tld" %&gt;
+&lt;html&gt;
+&lt;body&gt;
+  &lt;ex:Hello/&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="exam-box"><div class="box-title">10-Mark Answer Structure</div><p>Define custom tag, explain need, draw three-part diagram, write steps, then give code for tag handler, TLD, and JSP usage.</p></div>`}
+];
+
+const quizzes=[
+{q:"Which JSP lifecycle method handles multiple request/response cycles?",a:1,o:["jspInit()","_jspService()","jspDestroy()","initServlet()"]},
+{q:"In MVC, JSP usually acts as which layer?",a:2,o:["Model","Controller","View","Database"]},
+{q:"Which JSP tag directly writes a value to the response output stream?",a:0,o:["Expression tag","Declaration tag","Include directive","JSP comment"]},
+{q:"Which implicit object is available only in JSP error pages?",a:3,o:["request","application","page","exception"]},
+{q:"Which JSTL prefix is used for core tag library?",a:1,o:["fn","c","fmt","x"]},
+{q:"Which file describes custom tag name and tag handler class?",a:0,o:["TLD file","web.xml only","MANIFEST file","HTML file"]},
+{q:"What does EL expression ${param.name} read?",a:2,o:["Session attribute named name","Cookie named name","Request parameter named name","Application parameter named name"]},
+{q:"Which action forwards request and response to another resource?",a:3,o:["jsp:param","jsp:plugin","jsp:include","jsp:forward"]}
+];
+const flashcards=[
+["JSP full form","Java Server Pages"],
+["JSP file extension",".jsp"],
+["JSP lifecycle methods","jspInit(), _jspService(), jspDestroy()"],
+["Expression tag syntax","<%= expression %>"],
+["Declaration tag syntax","<%! declaration %>"],
+["Nine implicit objects","out, request, response, config, session, pageContext, page, application, exception"],
+["Core JSTL prefix","c"],
+["Function JSTL prefix","fn"],
+["Formatting JSTL prefix","fmt"],
+["Custom tag parts","Tag handler class, TLD file, JSP page"]
+];
+
+const notes=document.getElementById("notes"),toc=document.getElementById("toc");
+topics.forEach((t,i)=>{
+  const section=document.createElement("section");section.className="chapter-section";section.id=t.id;
+  section.innerHTML=`<div class="section-head"><h2>${i+1}. ${t.title}</h2><span class="difficulty">${t.difficulty}</span></div>
+  <article class="card" data-id="${t.id}" data-keywords="${t.keywords.join(" ")}"><div class="card-header">
+    <div class="card-title"><span class="badge">${i+1}</span><h3>${t.title}</h3></div>
+    <div class="card-tools"><button class="tool done-btn" title="Mark complete">Done</button><button class="tool important-btn" title="Mark important">Star</button><button class="tool collapse-toggle" title="Collapse">Hide</button></div>
+  </div><div class="card-body">${t.content}</div></article>`;
+  notes.appendChild(section);
+  const link=document.createElement("a");link.href="#"+t.id;link.textContent=`${i+1}. ${t.title}`;link.dataset.target=t.id;toc.appendChild(link);
+});
+
+document.getElementById("totalCount").textContent=topics.length;
+const saved=JSON.parse(localStorage.getItem("jspStudyState")||"{}");
+function saveState(){const state={};document.querySelectorAll(".card").forEach(c=>state[c.dataset.id]={done:c.classList.contains("done"),important:c.classList.contains("important")});localStorage.setItem("jspStudyState",JSON.stringify(state));updateProgress();}
+function updateProgress(){const done=document.querySelectorAll(".card.done").length;document.getElementById("doneCount").textContent=done;document.getElementById("progressBar").style.width=(done/topics.length*100)+"%";}
+document.querySelectorAll(".card").forEach(card=>{const state=saved[card.dataset.id];if(state?.done)card.classList.add("done");if(state?.important)card.classList.add("important");});
+updateProgress();
+
+document.addEventListener("click",e=>{
+  if(e.target.classList.contains("collapse-toggle")){const card=e.target.closest(".card");card.classList.toggle("collapsed");e.target.textContent=card.classList.contains("collapsed")?"Show":"Hide";}
+  if(e.target.classList.contains("important-btn")){const card=e.target.closest(".card");card.classList.toggle("important");e.target.classList.toggle("important-on");saveState();}
+  if(e.target.classList.contains("done-btn")){e.target.closest(".card").classList.toggle("done");saveState();}
+  if(e.target.classList.contains("copy")){const text=e.target.nextElementSibling.innerText;navigator.clipboard.writeText(text);e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy",1000);}
+});
+
+document.getElementById("expandAll").onclick=()=>document.querySelectorAll(".card").forEach(c=>{c.classList.remove("collapsed");c.querySelector(".collapse-toggle").textContent="Hide";});
+document.getElementById("collapseAll").onclick=()=>document.querySelectorAll(".card").forEach(c=>{c.classList.add("collapsed");c.querySelector(".collapse-toggle").textContent="Show";});
+document.getElementById("themeBtn").onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem("jspTheme",document.documentElement.dataset.theme);};
+document.documentElement.dataset.theme=localStorage.getItem("jspTheme")||"light";
+document.getElementById("menuBtn").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+
+document.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tab-btn,.tab-panel").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.getElementById(btn.dataset.tab).classList.add("active");});
+
+const observer=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){document.querySelectorAll(".toc a").forEach(a=>a.classList.toggle("active",a.dataset.target===en.target.id));}});},{rootMargin:"-35% 0px -60% 0px"});
+document.querySelectorAll(".chapter-section").forEach(s=>observer.observe(s));
+
+function clearHighlights(){document.querySelectorAll("mark.highlight").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));}
+function escapeRegExp(value){return value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+document.getElementById("searchInput").addEventListener("input",e=>{
+  clearHighlights();const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".chapter-section").forEach(sec=>{sec.classList.remove("hidden-by-search");});
+  if(!q)return;
+  document.querySelectorAll(".chapter-section").forEach(sec=>{
+    const text=sec.textContent.toLowerCase();const match=text.includes(q);sec.classList.toggle("hidden-by-search",!match);
+    if(match){sec.querySelectorAll("p,li,td,h2,h3").forEach(el=>{if(el.children.length>3)return;const re=new RegExp(`(${escapeRegExp(q)})`,"gi");el.innerHTML=el.innerHTML.replace(re,'<mark class="highlight">$1</mark>');});}
+  });
+});
+
+const quizHost=document.getElementById("quizHost");
+quizzes.forEach((x,i)=>{const div=document.createElement("div");div.className="quiz-card";div.innerHTML=`<h3>Q${i+1}. ${x.q}</h3><div class="quiz-options">${x.o.map((o,j)=>`<button data-answer="${j}">${o}</button>`).join("")}</div><p class="muted result"></p>`;quizHost.appendChild(div);});
+quizHost.onclick=e=>{if(e.target.tagName!=="BUTTON")return;const card=e.target.closest(".quiz-card"),idx=[...quizHost.children].indexOf(card),correct=quizzes[idx].a;card.querySelectorAll("button").forEach((b,j)=>b.classList.add(j===correct?"correct":(b===e.target?"wrong":"")));card.querySelector(".result").textContent=e.target.dataset.answer==correct?"Correct.":"Revise this topic once more.";};
+const flashHost=document.getElementById("flashHost");
+flashcards.forEach(([front,back])=>{const d=document.createElement("div");d.className="flash-card";d.innerHTML=`<div class="front"><strong>${front}</strong><p class="muted">Click to reveal</p></div><div class="back"><strong>${back.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</strong></div>`;d.onclick=()=>d.classList.toggle("flipped");flashHost.appendChild(d);});
+
+const chat=document.getElementById("chat"),chatBody=document.getElementById("chatBody"),chatInput=document.getElementById("chatInput");
+document.getElementById("chatFab").onclick=()=>{chat.classList.add("open");if(!chatBody.children.length)bot("Hello. Ask me about JSP lifecycle, scripting elements, directives, implicit objects, EL, JSTL, JDBC, exception handling, cookies, sessions, or custom tags.");chatInput.focus();};
+document.getElementById("closeChat").onclick=()=>chat.classList.remove("open");
+function msg(text,who){const d=document.createElement("div");d.className="msg "+who;d.innerHTML=text;chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;}
+function bot(text){msg(text,"bot");}
+document.getElementById("chatForm").onsubmit=e=>{e.preventDefault();const q=chatInput.value.trim();if(!q)return;msg(q,"user");chatInput.value="";const typing=document.createElement("div");typing.className="msg bot";typing.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';chatBody.appendChild(typing);chatBody.scrollTop=chatBody.scrollHeight;setTimeout(()=>{typing.remove();bot(answer(q));},650);};
+function answer(q){
+  const lower=q.toLowerCase();
+  if(lower.includes("summarize")||lower.includes("summary"))return topics.map((t,i)=>`<strong>${i+1}. ${t.title}:</strong> ${t.summary}`).slice(0,8).join("<br><br>")+"<br><br>Ask for a specific topic to get deeper explanation.";
+  let best=null,score=0;
+  topics.forEach(t=>{let s=0;t.keywords.forEach(k=>{if(lower.includes(k.toLowerCase()))s+=3;});t.title.toLowerCase().split(/\W+/).forEach(w=>{if(w.length>3&&lower.includes(w))s++;});if(s>score){score=s;best=t;}});
+  if(best)return `<strong>${best.title}</strong><br>${best.summary}<br><br><strong>Exam angle:</strong> Read section ${topics.indexOf(best)+1} in the notes and focus on syntax, purpose, example, and diagram/table.`;
+  return "Refer to notes section or try different keyword such as lifecycle, scriptlet, page directive, implicit objects, EL, JSTL core, JDBC, session, cookies, exception handling, or custom tag.";
+}
+</script>
+</body>
+</html>
